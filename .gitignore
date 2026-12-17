@@ -1,8 +1,10 @@
 .DS_Store
-results.html
-pkg
-html
 .idea
 .byebug_history
-coverage
+/.bundle/
+/coverage/
+/doc/
+/pkg/
+/tmp/
 *.gem
+.rspec_status

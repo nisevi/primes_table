@@ -1,84 +1,47 @@
 # frozen_string_literal: true
 
-class Matrix
-  attr_accessor :rows_header, :columns_header, :table
+module PrimesTable
+  # Multiplication table whose row and column headers are the first N primes.
+  class Matrix
+    COLUMN_SEPARATOR = '  '
+    ROW_SEPARATOR = ' | '
 
-  def initialize(args)
-    rows = header(args[:rows])
-    columns = header(args[:columns])
-    @table = load_table(rows, columns)
-    @rows_header = rows
-    @columns_header = columns
-  end
+    attr_reader :rows_header, :columns_header, :table
 
-  def print
-    distance = last_value.to_s.length
-    puts format_columns_header(distance)
-    table.each_with_index do |row, index|
-      puts format_rows(row, index, distance)
+    def initialize(rows:, columns:)
+      @rows_header = Primes.first(rows)
+      @columns_header = Primes.first(columns)
+      @table = rows_header.map { |row| columns_header.map { |column| row * column } }
     end
-  end
 
-  private
+    def to_s
+      return '' if table.empty?
 
-  def load_table(rows, columns)
-    collection = []
-    rows.each_with_index do |row_value, row_index|
-      collection << []
-      columns.each do |column|
-        collection[row_index] << row_value * column
+      [header_line, *body_lines].map { |line| "#{line}\n" }.join
+    end
+
+    def print(io = $stdout)
+      io.print(to_s)
+    end
+
+    private
+
+    def width
+      @width ||= table.dig(-1, -1).to_s.length
+    end
+
+    def header_line
+      "#{' ' * (width + ROW_SEPARATOR.length)}#{format_cells(columns_header)}"
+    end
+
+    def body_lines
+      table.each_with_index.map do |row, index|
+        "#{rows_header[index].to_s.ljust(width)}#{ROW_SEPARATOR}#{format_cells(row)}"
       end
     end
-    collection
-  end
 
-  def last_value
-    table[-1][-1]
-  end
-
-  def format_columns_header(distance)
-    "#{' ' * distance}   #{format_collection(columns_header, distance)}"
-  end
-
-  def format_rows(row, index, distance)
-    len_index = rows_header[index].to_s.length
-    format_prime = "#{rows_header[index]}#{' ' * (distance - len_index)}"
-    collection = format_collection(row, distance)
-    "#{format_prime} | #{collection}"
-  end
-
-  def format_collection(list, distance)
-    list.collect { |i| ' ' * (distance - i.to_s.size) + i.to_s }.join('  ').to_s
-  end
-
-  def header(max)
-    flags = [true] * (max + 1)
-    flags[0] = flags[1] = false
-    prime = 2
-    while prime <= Math.sqrt(max)
-      cross_off(flags, prime)
-      prime = next_prime(flags, prime)
+    def format_cells(values)
+      values.map { |value| value.to_s.rjust(width) }.join(COLUMN_SEPARATOR)
     end
-    process_flags(flags)
-  end
-
-  def cross_off(flags, prime)
-    (prime * prime..flags.length).step(prime).each do |i|
-      flags[i] = false
-    end
-  end
-
-  def next_prime(flags, prime)
-    following = prime + 1
-    following += 1 while following < flags.length && !flags[following]
-    following
-  end
-
-  def process_flags(flags)
-    primes = []
-    flags.each_with_index do |value, index|
-      primes << index if value
-    end
-    primes
   end
 end
