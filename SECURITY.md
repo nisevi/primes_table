@@ -25,4 +25,5 @@ reporter, unless you prefer to stay anonymous.
 
 The gem has no runtime dependencies. Development dependencies are checked on
 every push and pull request with `bundle-audit`, and kept up to date by
-Dependabot. Code is analysed with CodeQL.
+Dependabot. Dependabot pull requests, security updates included, are merged
+automatically once CI passes. Code is analysed with CodeQL.
